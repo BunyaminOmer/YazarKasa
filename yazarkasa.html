@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YazarKasa</title>
+  <style>
+    :root {
+      --paper: #FBF8F2;
+      --ink: #1F2620;
+      --accent: #C24F2E;
+      --accent-soft: #E8D9C8;
+      --line: #DDD5C5;
+      --muted: #8A8475;
+      --good: #3E7156;
+      --bad: #B5413A;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ---------------- LOGIN ---------------- */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 1;
+      width: min(380px, 90vw);
+      background: var(--paper);
+      border-radius: 6px;
+      padding: 36px 32px 28px;
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
+    }
+
+    .login-card.shake {
+      animation: shake .4s;
+    }
+
+    @keyframes shake {
+
+      10%,
+      90% {
+        transform: translateX(-2px);
+      }
+
+      20%,
+      80% {
+        transform: translateX(4px);
+      }
+
+      30%,
+      50%,
+      70% {
+        transform: translateX(-7px);
+      }
+
+      40%,
+      60% {
+        transform: translateX(7px);
+      }
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--paper);
+      font-size: 15px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .login-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 2px 0 26px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 6px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .login-error {
+      color: var(--bad);
+      font-size: 12.5px;
+      margin: -6px 0 14px;
+      font-weight: 600;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+    }
+
+    .login-btn:hover {
+      background: #000;
+    }
+
+    .login-hint {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    /* ---------------- LAYOUT ---------------- */
+    .app-root {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 216px;
+      background: var(--ink);
+      color: var(--paper);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 26px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand-mark-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: none;
+      border: none;
+      color: rgba(251, 248, 242, .7);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background: rgba(251, 248, 242, .08);
+      color: var(--paper);
+    }
+
+    .nav-item.active {
+      background: var(--accent);
+      color: var(--paper);
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 1.5px solid rgba(251, 248, 242, .2);
+      color: rgba(251, 248, 242, .75);
+      padding: 9px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .logout-btn:hover {
+      border-color: rgba(251, 248, 242, .5);
+      color: var(--paper);
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 32px;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .topbar h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .content {
+      padding: 26px 32px 60px;
+    }
+
+    /* Bell */
+    .bell-wrap {
+      position: relative;
+    }
+
+    .bell-btn {
+      position: relative;
+      background: none;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .bell-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .bell-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      min-width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .bell-dropdown {
+      position: absolute;
+      right: 0;
+      top: 46px;
+      width: 300px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .25);
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .bell-head {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .bell-empty {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 8px 0;
+    }
+
+    .bell-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .bell-item:last-of-type {
+      border-bottom: none;
+    }
+
+    .bell-sub {
+      font-size: 12px;
+      color: var(--bad);
+      margin-top: 2px;
+    }
+
+    .bell-link {
+      margin-top: 10px;
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+    }
+
+    /* Kasa */
+    .kasa-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .scan-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .scan-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-family: monospace;
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .scan-bar button {
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .catalog-toggle {
+      margin: 14px 0;
+    }
+
+    .catalog-toggle button {
+      background: none;
+      border: 1.5px dashed var(--line);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .catalog-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .catalog-card:hover {
+      border-color: var(--accent);
+    }
+
+    .catalog-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .catalog-price {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    .catalog-stock {
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    .receipt-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .receipt-header {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1.5px dashed var(--line);
+      font-weight: 700;
+    }
+
+    .receipt-count {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .receipt-body {
+      padding: 6px 18px;
+      min-height: 180px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .receipt-empty {
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 30px 0;
+      text-align: center;
+    }
+
+    .receipt-line {
+      display: grid;
+      grid-template-columns: 1fr auto auto 22px;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .receipt-line:last-child {
+      border-bottom: none;
+    }
+
+    .rl-name {
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .rl-unit {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .rl-qty {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .rl-qty button {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .rl-total {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 13px;
+      min-width: 70px;
+      text-align: right;
+    }
+
+    .rl-remove {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .rl-remove:hover {
+      color: var(--bad);
+    }
+
+    .receipt-footer {
+      padding: 16px 18px;
+      border-top: 1.5px dashed var(--line);
+    }
+
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .receipt-total-amt {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .pay-btn {
+      width: 100%;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+    }
+
+    .pay-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .pay-btn:not(:disabled):hover {
+      background: #000;
+    }
+
+    /* Urunler */
+    .product-form {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .pf-title {
+      font-weight: 700;
+      margin-bottom: 12px;
+      font-size: 14.5px;
+    }
+
+    .pf-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pf-grid input {
+      padding: 9px 11px;
+      border: 1.5px solid var(--line);
+      border-radius: 7px;
+      font-size: 13.5px;
+    }
+
+    .pf-grid button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .product-search {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .product-barcode {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6px;
+      background: var(--paper);
+      border-radius: 6px;
+      padding: 6px 0;
+    }
+
+    .product-name {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .product-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .low-stock {
+      color: var(--bad);
+      font-weight: 700;
+    }
+
+    .product-price {
+      font-family: monospace;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 15px;
+      margin: 2px 0 6px;
+    }
+
+    .pc-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pc-actions button {
+      flex: 1;
+      padding: 7px;
+      border-radius: 6px;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pc-actions .edit {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    .pc-actions .delete {
+      background: #F4E2DE;
+      color: var(--bad);
+    }
+
+    .pc-actions .save {
+      background: var(--good);
+      color: #fff;
+    }
+
+    .pc-actions .cancel {
+      background: var(--line);
+      color: var(--ink);
+    }
+
+    .product-edit {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .product-edit input {
+      padding: 7px 9px;
+      border: 1.5px solid var(--line);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 20px 0;
+    }
+
+    /* Veresiye */
+    .veresiye-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .vs-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding: 16px 18px;
+    }
+
+    .vs-card.warn {
+      border-color: var(--bad);
+      background: #FBF1EF;
+    }
+
+    .vs-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .vs-amt {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .veresiye-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .veresiye-filters button {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .veresiye-filters button.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .credit-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .credit-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .credit-card.overdue {
+      border-color: var(--bad);
+    }
+
+    .credit-card.paid {
+      opacity: .65;
+    }
+
+    .credit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .credit-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .credit-date {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .credit-total {
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .credit-items {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-top: 1px dashed var(--line);
+      padding-top: 8px;
+    }
+
+    .credit-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .overdue-badge {
+      background: #F4E2DE;
+      color: var(--bad);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+    }
+
+    .paid-badge {
+      background: #E2EEE7;
+      color: var(--good);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+    }
+
+    .paid-btn {
+      background: var(--good);
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    /* Finans */
+    .finans-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .fs-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding: 16px 18px;
+    }
+
+    .fs-card.income {
+      border-color: var(--good);
+    }
+
+    .fs-card.expense {
+      border-color: var(--bad);
+    }
+
+    .fs-card.net.negative .fs-amt {
+      color: var(--bad);
+    }
+
+    .fs-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .fs-amt {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--good);
+    }
+
+    .fs-card.expense .fs-amt {
+      color: var(--bad);
+    }
+
+    .fs-card.net .fs-amt {
+      color: var(--ink);
+    }
+
+    .finans-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+    }
+
+    .col-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .expense-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding: 14px;
+    }
+
+    .expense-form input,
+    .expense-form select {
+      padding: 9px 11px;
+      border: 1.5px solid var(--line);
+      border-radius: 7px;
+      font-size: 13.5px;
+    }
+
+    .ef-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .expense-form button {
+      background: var(--bad);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expense-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 13px;
+    }
+
+    .el-desc {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .el-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .el-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .el-amt {
+      color: var(--bad);
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .el-right button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .monthly-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .monthly-table th {
+      text-align: left;
+      background: var(--accent-soft);
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .monthly-table td {
+      padding: 9px 12px;
+      font-size: 13px;
+      border-top: 1px solid var(--line);
+      font-family: monospace;
+    }
+
+    .monthly-table td.pos {
+      color: var(--good);
+    }
+
+    .monthly-table td.neg {
+      color: var(--bad);
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .tx-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 13px;
+    }
+
+    .tx-method {
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .tx-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-amt {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .tx-amt.muted {
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 38, 32, .55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px;
+      width: min(360px, 88vw);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .modal-total {
+      font-size: 30px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .pay-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pay-opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .pay-opt:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .modal-cancel {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .modal-confirm {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .credit-name-input {
+      padding: 11px 13px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      font-size: 14.5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      right: 26px;
+      background: var(--ink);
+      color: #fff;
+      padding: 13px 20px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 16px 30px -12px rgba(0, 0, 0, .4);
+      z-index: 200;
+    }
+
+    .toast-err {
+      background: var(--bad);
+    }
+
+    .toast-warn {
+      background: #8A5A2B;
+    }
+
+    @media (max-width:880px) {
+      .sidebar {
+        display: none;
+      }
+
+      .kasa-grid,
+      .finans-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .pf-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .veresiye-summary,
+      .finans-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= LOGIN ================= -->
+  <div id="loginScreen" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="brand-row">
+        <div class="brand-mark">YK</div>
+        <div class="brand-title">YazarKasa</div>
+      </div>
+      <div class="login-sub">Satış noktasına giriş yapın</div>
+      <div class="field">
+        <label>Kullanıcı adı</label>
+        <input type="text" id="loginUser" autofocus placeholder="admin" />
+      </div>
+      <div class="field">
+        <label>Şifre</label>
+        <input type="password" id="loginPass" placeholder="••••" />
+      </div>
+      <div id="loginError" class="login-error hidden">Kullanıcı adı veya şifre hatalı.</div>
+      <button class="login-btn" type="submit">Giriş yap</button>
+      <div class="login-hint">admin / 1234</div>
+    </form>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div id="appRoot" class="app-root hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark-sm">YK</div><span>YazarKasa</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="kasa">🧾 Kasa</button>
+        <button class="nav-item" data-tab="urunler">📦 Ürünler</button>
+        <button class="nav-item" data-tab="veresiye">📒 Veresiye</button>
+        <button class="nav-item" data-tab="finans">📊 Gelir & Gider</button>
+      </nav>
+      <button class="logout-btn" id="logoutBtn">⏏ Çıkış yap</button>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <h1 id="topbarTitle">Kasa</h1>
+        <div class="bell-wrap">
+          <button class="bell-btn" id="bellBtn">🔔<span id="bellBadge" class="bell-badge hidden">0</span></button>
+          <div class="bell-dropdown hidden" id="bellDropdown">
+            <div class="bell-head">7+ gün ödenmemiş veresiyeler</div>
+            <div id="bellList"></div>
+            <button class="bell-link" id="bellGoVeresiye">Veresiye sekmesine git →</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- KASA TAB -->
+        <section id="tab-kasa">
+          <div class="kasa-grid">
+            <div>
+              <form id="scanForm" class="scan-bar">
+                <span>🔍</span>
+                <input id="scanInput" placeholder="Barkod okutun veya yazın, Enter'a basın…" autofocus />
+                <button type="submit">Ekle</button>
+              </form>
+              <div class="catalog-toggle"><button id="catalogToggle">Ürün listesinden seç</button></div>
+              <div id="catalogGrid" class="catalog-grid hidden"></div>
+            </div>
+            <div>
+              <div class="receipt-card">
+                <div class="receipt-header"><span>Sepet</span><span class="receipt-count" id="cartCount">0 ürün</span>
+                </div>
+                <div class="receipt-body" id="cartBody">
+                  <div class="receipt-empty">Sepet boş. Barkod okutarak başlayın.</div>
+                </div>
+                <div class="receipt-footer">
+                  <div class="receipt-total-row"><span>Toplam</span><span class="receipt-total-amt" id="cartTotal">0,00
+                      ₺</span></div>
+                  <button class="pay-btn" id="payBtn" disabled>Ödemeyi Tamamla</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- URUNLER TAB -->
+        <section id="tab-urunler" class="hidden">
+          <form id="productForm" class="product-form">
+            <div class="pf-title">Yeni ürün ekle</div>
+            <div class="pf-grid">
+              <input id="pf-name" placeholder="Ürün adı" required />
+              <input id="pf-price" type="number" step="0.01" placeholder="Fiyat (₺)" required />
+              <input id="pf-stock" type="number" placeholder="Stok adedi" />
+              <input id="pf-category" placeholder="Kategori" />
+              <input id="pf-barcode" placeholder="Barkod (boş = otomatik)" />
+              <button type="submit">Ürünü Ekle</button>
+            </div>
+          </form>
+          <input id="productSearch" class="product-search" placeholder="Ürün adı veya barkod ile ara…" />
+          <div id="productGrid" class="product-grid"></div>
+        </section>
+
+        <!-- VERESIYE TAB -->
+        <section id="tab-veresiye" class="hidden">
+          <div class="veresiye-summary">
+            <div class="vs-card">
+              <div class="vs-label">Toplam açık veresiye</div>
+              <div class="vs-amt" id="vsTotalDebt">0,00 ₺</div>
+            </div>
+            <div class="vs-card">
+              <div class="vs-label">Bekleyen kayıt</div>
+              <div class="vs-amt" id="vsPendingCount">0</div>
+            </div>
+            <div class="vs-card warn">
+              <div class="vs-label">7+ gün geciken</div>
+              <div class="vs-amt" id="vsOverdueCount">0</div>
+            </div>
+          </div>
+          <div class="veresiye-filters">
+            <button class="active" data-filter="hepsi">Hepsi</button>
+            <button data-filter="bekleyen">Bekleyen</button>
+            <button data-filter="gecikmis">Gecikmiş (7+ gün)</button>
+            <button data-filter="odendi">Ödendi</button>
+          </div>
+          <div id="creditList" class="credit-list"></div>
+        </section>
+
+        <!-- FINANS TAB -->
+        <section id="tab-finans" class="hidden">
+          <div class="finans-summary">
+            <div class="fs-card income">
+              <div class="fs-label">Toplam Gelir</div>
+              <div class="fs-amt" id="fsIncome">0,00 ₺</div>
+            </div>
+            <div class="fs-card expense">
+              <div class="fs-label">Toplam Gider</div>
+              <div class="fs-amt" id="fsExpense">0,00 ₺</div>
+            </div>
+            <div class="fs-card net" id="fsNetCard">
+              <div class="fs-label">Net Kâr / Zarar</div>
+              <div class="fs-amt" id="fsNet">0,00 ₺</div>
+            </div>
+          </div>
+          <div class="finans-cols">
+            <div>
+              <div class="col-title">Gider ekle</div>
+              <form id="expenseForm" class="expense-form">
+                <input id="exp-desc" placeholder="Açıklama (örn. Mal alımı - Tedarikçi A)" required />
+                <div class="ef-row">
+                  <input id="exp-amount" type="number" step="0.01" placeholder="Tutar (₺)" required />
+                  <select id="exp-category">
+                    <option>Mal Alımı</option>
+                    <option>Kira</option>
+                    <option>Fatura</option>
+                    <option>Maaş</option>
+                    <option>Diğer</option>
+                  </select>
+                </div>
+                <input id="exp-date" type="date" />
+                <button type="submit">Gideri Kaydet</button>
+              </form>
+              <div class="col-title" style="margin-top:24px;">Giderler</div>
+              <div id="expenseList" class="expense-list"></div>
+            </div>
+            <div>
+              <div class="col-title">Aylık tablo</div>
+              <table class="monthly-table">
+                <thead>
+                  <tr>
+                    <th>Ay</th>
+                    <th>Gelir</th>
+                    <th>Gider</th>
+                    <th>Net</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyTableBody"></tbody>
+              </table>
+              <div class="col-title" style="margin-top:24px;">Son işlemler</div>
+              <div id="txList" class="tx-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <div id="payModalOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-title">Ödeme Yöntemi</div>
+      <div class="modal-total" id="payModalTotal">0,00 ₺</div>
+      <div class="pay-options">
+        <button class="pay-opt" data-method="kart">💳 Kredi Kartı</button>
+        <button class="pay-opt" data-method="nakit">💵 Nakit</button>
+        <button class="pay-opt" data-method="veresiye">📒 Veresiye</button>
+      </div>
+      <button class="modal-cancel" id="payModalCancel">Vazgeç</button>
+    </div>
+  </div>
+
+  <div id="creditModalOverlay" class="modal-overlay hidden">
+    <form class="modal-card" id="creditNameForm">
+      <div class="modal-title">Veresiye — Müşteri adı</div>
+      <div class="modal-total" id="creditModalTotal">0,00 ₺</div>
+      <input class="credit-name-input" id="creditNameInput" placeholder="Ad Soyad" autofocus />
+      <button type="submit" class="modal-confirm">Veresiyeyi Kaydet</button>
+      <button type="button" class="modal-cancel" id="creditModalCancel">Vazgeç</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    /* ============================================================
+       YAZARKASA — Saf HTML/CSS/JS sürümü (React YOK)
+       Not: Veriler sadece tarayıcı belleğinde (RAM) tutulur.
+       Sayfayı yenilersen veya kapatırsan veriler sıfırlanır.
+       ============================================================ */
+
+    /* ---------- Yardımcılar ---------- */
+    const TL = (n) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Math.round((n + Number.EPSILON) * 100) / 100);
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const nowTime = () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const monthKey = (iso) => iso.slice(0, 7);
+    function daysBetween(iso) {
+      const then = new Date(iso + 'T00:00:00');
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      return Math.floor((now - then) / (1000 * 60 * 60 * 24));
+    }
+    function genBarcode(existingSet) {
+      let code;
+      do {
+        code = '869' + Math.floor(100000000 + Math.random() * 899999999).toString();
+        code = code.slice(0, 13);
+      } while (existingSet.has(code));
+      return code;
+    }
+
+    /* ---------- Barkod çizici (SVG, kütüphanesiz) ---------- */
+    function barcodeSVG(value, width = 190, height = 62) {
+      const digits = value.split('').map(d => parseInt(d, 10));
+      const pattern = [];
+      pattern.push({ w: 3, on: true }); pattern.push({ w: 1, on: false });
+      digits.forEach((d, i) => {
+        const seed = (d * 7 + i * 13) % 9;
+        const widths = [1 + (d % 3), 1 + (seed % 3), 1 + ((d + seed) % 3), 1 + (i % 3)];
+        widths.forEach((w, j) => pattern.push({ w, on: j % 2 === 0 }));
+        pattern.push({ w: 1, on: false });
+      });
+      pattern.push({ w: 1, on: false }); pattern.push({ w: 3, on: true });
+
+      const totalUnits = pattern.reduce((s, b) => s + b.w, 0);
+      const scale = width / totalUnits;
+      let x = 0; let rects = '';
+      pattern.forEach(b => {
+        const bw = b.w * scale;
+        if (b.on) rects += `<rect x="${x.toFixed(2)}" y="0" width="${bw.toFixed(2)}" height="${height - 18}" fill="#1F2620"/>`;
+        x += bw;
+      });
+      return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+    <rect x="0" y="0" width="${width}" height="${height}" fill="#FBF8F2"/>
+    ${rects}
+    <text x="${width / 2}" y="${height - 4}" text-anchor="middle" font-family="monospace" font-size="11" letter-spacing="1" fill="#1F2620">${value}</text>
+  </svg>`;
+    }
+
+    /* ---------- Durum (state) ---------- */
+    let products = [];
+    let cart = []; // {barcode,name,price,qty}
+    let credits = []; // {id,name,items,total,date,paid,paidDate}
+    let transactions = []; // {id,date,time,method,total,items}
+    let expenses = []; // {id,date,desc,amount,category}
+    let notifSeen = new Set();
+    let currentTab = 'kasa';
+    let veresiyeFilter = 'hepsi';
+    let catalogVisible = false;
+
+    function seedProducts() {
+      const existing = new Set();
+      const mk = (name, price, stock, cat) => {
+        const code = genBarcode(existing); existing.add(code);
+        return { barcode: code, name, price, stock, category: cat };
+      };
+      products = [
+        mk('Ekmek', 12, 40, 'Fırın'),
+        mk('Süt 1L', 28.5, 25, 'Süt Ürünleri'),
+        mk("Yumurta 10'lu", 45, 18, 'Süt Ürünleri'),
+        mk('Çay 1kg', 145, 10, 'İçecek'),
+        mk('Maden Suyu', 9.5, 60, 'İçecek'),
+        mk('Cips', 35, 22, 'Atıştırmalık'),
+      ];
+    }
+    seedProducts();
+
+    /* ---------- Toast ---------- */
+    let toastTimer;
+    function showToast(msg, kind = 'ok') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast' + (kind === 'err' ? ' toast-err' : kind === 'warn' ? ' toast-warn' : '');
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    /* ---------- LOGIN ---------- */
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      const errBox = document.getElementById('loginError');
+      if (user === 'admin' && pass === '1234') {
+        errBox.classList.add('hidden');
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appRoot').classList.remove('hidden');
+        renderAll();
+        document.getElementById('scanInput').focus();
+      } else {
+        errBox.classList.remove('hidden');
+        const card = document.querySelector('#loginForm');
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 420);
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      document.getElementById('appRoot').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+    });
+
+    /* ---------- Sekme geçişi ---------- */
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+        document.getElementById('tab-' + currentTab).classList.remove('hidden');
+        const titles = { kasa: 'Kasa', urunler: 'Ürün Yönetimi', veresiye: 'Veresiye Defteri', finans: 'Gelir & Gider' };
+        document.getElementById('topbarTitle').textContent = titles[currentTab];
+        if (currentTab === 'kasa') document.getElementById('scanInput').focus();
+        renderAll();
+      });
+    });
+
+    /* ---------- Bildirim çanı ---------- */
+    document.getElementById('bellBtn').addEventListener('click', () => {
+      const dd = document.getElementById('bellDropdown');
+      dd.classList.toggle('hidden');
+      if (!dd.classList.contains('hidden')) {
+        getOverdueCredits().forEach(c => notifSeen.add(c.id));
+        renderBell();
+      }
+    });
+    document.getElementById('bellGoVeresiye').addEventListener('click', () => {
+      document.querySelector('.nav-item[data-tab="veresiye"]').click();
+      document.getElementById('bellDropdown').classList.add('hidden');
+    });
+    function getOverdueCredits() {
+      return credits.filter(c => !c.paid && daysBetween(c.date) >= 7);
+    }
+    function renderBell() {
+      const overdue = getOverdueCredits();
+      const unseen = overdue.filter(c => !notifSeen.has(c.id)).length;
+      const badge = document.getElementById('bellBadge');
+      if (unseen > 0) { badge.textContent = unseen; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
+      const list = document.getElementById('bellList');
+      if (overdue.length === 0) {
+        list.innerHTML = '<div class="bell-empty">Gecikmiş veresiye yok.</div>';
+      } else {
+        list.innerHTML = overdue.map(c => `
+      <div class="bell-item">
+        <strong>${escapeHTML(c.name)}</strong>
+        <div class="bell-sub">${TL(c.total)} · ${daysBetween(c.date)} gün önce</div>
+      </div>`).join('');
+      }
+    }
+    function escapeHTML(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    /* ---------- KASA: tarama ---------- */
+    document.getElementById('scanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('scanInput');
+      const code = input.value.trim();
+      if (!code) return;
+      scanProduct(code);
+      input.value = '';
+      input.focus();
+    });
+
+    function scanProduct(code) {
+      const p = products.find(x => x.barcode === code);
+      if (!p) { showToast('Barkod bulunamadı: ' + code, 'err'); return; }
+      const found = cart.find(c => c.barcode === p.barcode);
+      if (found) found.qty += 1;
+      else cart.push({ barcode: p.barcode, name: p.name, price: p.price, qty: 1 });
+      renderCart();
+    }
+
+    document.getElementById('catalogToggle').addEventListener('click', () => {
+      catalogVisible = !catalogVisible;
+      document.getElementById('catalogToggle').textContent = catalogVisible ? 'Ürün listesini gizle' : 'Ürün listesinden seç';
+      document.getElementById('catalogGrid').classList.toggle('hidden', !catalogVisible);
+      if (catalogVisible) renderCatalog();
+    });
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      grid.innerHTML = products.map(p => `
+    <button class="catalog-card" data-barcode="${p.barcode}">
+      <div class="catalog-name">${escapeHTML(p.name)}</div>
+      <div class="catalog-price">${TL(p.price)}</div>
+      <div class="catalog-stock">Stok: ${p.stock}</div>
+    </button>`).join('');
+      grid.querySelectorAll('.catalog-card').forEach(btn => {
+        btn.addEventListener('click', () => scanProduct(btn.dataset.barcode));
+      });
+    }
+
+    function changeQty(barcode, delta) {
+      const item = cart.find(c => c.barcode === barcode);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.barcode !== barcode);
+      renderCart();
+    }
+    function removeFromCart(barcode) {
+      cart = cart.filter(c => c.barcode !== barcode);
+      renderCart();
+    }
+    function cartTotal() { return cart.reduce((s, c) => s + c.price * c.qty, 0); }
+
+    function renderCart() {
+      const body = document.getElementById('cartBody');
+      document.getElementById('cartCount').textContent = cart.reduce((s, c) => s + c.qty, 0) + ' ürün';
+      if (cart.length === 0) {
+        body.innerHTML = '<div class="receipt-empty">Sepet boş. Barkod okutarak başlayın.</div>';
+      } else {
+        body.innerHTML = cart.map(c => `
+      <div class="receipt-line">
+        <div>
+          <div class="rl-name">${escapeHTML(c.name)}</div>
+          <div class="rl-unit">${TL(c.price)} / adet</div>
+        </div>
+        <div class="rl-qty">
+          <button data-act="dec" data-barcode="${c.barcode}">−</button>
+          <span>${c.qty}</span>
+          <button data-act="inc" data-barcode="${c.barcode}">+</button>
+        </div>
+        <div class="rl-total">${TL(c.price * c.qty)}</div>
+        <button class="rl-remove" data-act="rm" data-barcode="${c.barcode}">×</button>
+      </div>`).join('');
+        body.querySelectorAll('[data-act="dec"]').forEach(b => b.addEventListener('click', () => changeQty(b.dataset.barcode, -1)));
+        body.querySelectorAll('[data-act="inc"]').forEach(b => b.addEventListener('click', () => changeQty(b.dataset.barcode, 1)));
+        body.querySelectorAll('[data-act="rm"]').forEach(b => b.addEventListener('click', () => removeFromCart(b.dataset.barcode)));
+      }
+      document.getElementById('cartTotal').textContent = TL(cartTotal());
+      document.getElementById('payBtn').disabled = cart.length === 0;
+    }
+
+    /* ---------- Ödeme akışı ---------- */
+    document.getElementById('payBtn').addEventListener('click', () => {
+      if (cart.length === 0) { showToast('Sepet boş.', 'err'); return; }
+      document.getElementById('payModalTotal').textContent = TL(cartTotal());
+      document.getElementById('payModalOverlay').classList.remove('hidden');
+    });
+    document.getElementById('payModalCancel').addEventListener('click', () => {
+      document.getElementById('payModalOverlay').classList.add('hidden');
+    });
+    document.querySelectorAll('.pay-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const method = btn.dataset.method;
+        document.getElementById('payModalOverlay').classList.add('hidden');
+        if (method === 'veresiye') {
+          document.getElementById('creditModalTotal').textContent = TL(cartTotal());
+          document.getElementById('creditNameInput').value = '';
+          document.getElementById('creditModalOverlay').classList.remove('hidden');
+          document.getElementById('creditNameInput').focus();
+        } else {
+          finalizeSale(method);
+        }
+      });
+    });
+    document.getElementById('creditModalCancel').addEventListener('click', () => {
+      document.getElementById('creditModalOverlay').classList.add('hidden');
+    });
+    document.getElementById('creditNameForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('creditNameInput').value.trim();
+      if (!name) { showToast('Lütfen isim girin.', 'err'); return; }
+      document.getElementById('creditModalOverlay').classList.add('hidden');
+      finalizeSale('veresiye', name);
+    });
+
+    function finalizeSale(method, creditPersonName) {
+      if (cart.length === 0) return;
+      const id = 'S' + Date.now();
+      const date = todayISO();
+      const tx = { id, date, time: nowTime(), method, total: cartTotal(), items: cart.map(c => ({ name: c.name, price: c.price, qty: c.qty })) };
+      transactions.unshift(tx);
+
+      // Stok düş
+      cart.forEach(c => {
+        const p = products.find(x => x.barcode === c.barcode);
+        if (p) p.stock = Math.max(0, p.stock - c.qty);
+      });
+
+      if (method === 'veresiye') {
+        credits.unshift({
+          id: 'V' + Date.now(),
+          name: creditPersonName,
+          items: cart.map(c => ({ name: c.name, price: c.price, qty: c.qty })),
+          total: cartTotal(),
+          date,
+          paid: false,
+          paidDate: null
+        });
+        showToast(`Veresiye kaydedildi: ${creditPersonName} — ${TL(tx.total)}`);
+      } else {
+        showToast(`Satış tamamlandı (${method === 'kart' ? 'Kredi Kartı' : 'Nakit'}) — ${TL(tx.total)}`);
+      }
+
+      cart = [];
+      renderAll();
+    }
+
+    /* ---------- ÜRÜNLER ---------- */
+    document.getElementById('productForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('pf-name').value.trim();
+      const price = parseFloat(document.getElementById('pf-price').value);
+      const stock = parseInt(document.getElementById('pf-stock').value || '0');
+      const category = document.getElementById('pf-category').value.trim() || 'Genel';
+      let barcode = document.getElementById('pf-barcode').value.trim();
+      if (!name || isNaN(price)) return;
+
+      const existing = new Set(products.map(p => p.barcode));
+      if (!barcode) barcode = genBarcode(existing);
+      if (existing.has(barcode)) { showToast('Bu barkod zaten kullanımda!', 'err'); return; }
+
+      products.push({ barcode, name, price, stock, category });
+      showToast(`"${name}" ürün listesine eklendi.`);
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById('productSearch').addEventListener('input', renderProducts);
+
+    function renderProducts() {
+      const query = document.getElementById('productSearch').value.toLowerCase();
+      const grid = document.getElementById('productGrid');
+      const filtered = products.filter(p => p.name.toLowerCase().includes(query) || p.barcode.includes(query));
+
+      if (filtered.length === 0) { grid.innerHTML = '<div class="empty-note">Eşleşen ürün bulunamadı.</div>'; return; }
+
+      grid.innerHTML = filtered.map(p => `
+    <div class="product-card" data-barcode="${p.barcode}">
+      <div class="product-barcode">${barcodeSVG(p.barcode)}</div>
+      <div class="view-mode">
+        <div class="product-name">${escapeHTML(p.name)}</div>
+        <div class="product-meta"><span>${escapeHTML(p.category)}</span><span class="${p.stock <= 5 ? 'low-stock' : ''}">Stok: ${p.stock}</span></div>
+        <div class="product-price">${TL(p.price)}</div>
+        <div class="pc-actions">
+          <button class="edit" data-act="edit">Düzenle</button>
+          <button class="delete" data-act="delete">Sil</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+      grid.querySelectorAll('[data-act="delete"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const barcode = e.target.closest('.product-card').dataset.barcode;
+          products = products.filter(p => p.barcode !== barcode);
+          showToast('Ürün silindi.', 'warn');
+          renderProducts();
+        });
+      });
+      grid.querySelectorAll('[data-act="edit"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const card = e.target.closest('.product-card');
+          const barcode = card.dataset.barcode;
+          const p = products.find(x => x.barcode === barcode);
+          card.querySelector('.view-mode').innerHTML = `
+        <div class="product-edit">
+          <input data-f="name" value="${escapeHTML(p.name)}" />
+          <input data-f="price" type="number" step="0.01" value="${p.price}" />
+          <input data-f="stock" type="number" value="${p.stock}" />
+          <input data-f="category" value="${escapeHTML(p.category)}" />
+          <div class="pc-actions">
+            <button class="save" data-act="save">Kaydet</button>
+            <button class="cancel" data-act="cancel">Vazgeç</button>
+          </div>
+        </div>`;
+          card.querySelector('[data-act="save"]').addEventListener('click', () => {
+            p.name = card.querySelector('[data-f="name"]').value.trim() || p.name;
+            p.price = parseFloat(card.querySelector('[data-f="price"]').value) || p.price;
+            p.stock = parseInt(card.querySelector('[data-f="stock"]').value) || 0;
+            p.category = card.querySelector('[data-f="category"]').value.trim() || p.category;
+            showToast('Ürün güncellendi.');
+            renderProducts();
+          });
+          card.querySelector('[data-act="cancel"]').addEventListener('click', renderProducts);
+        });
+      });
+    }
+
+    /* ---------- VERESIYE ---------- */
+    document.querySelectorAll('.veresiye-filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        veresiyeFilter = btn.dataset.filter;
+        document.querySelectorAll('.veresiye-filters button').forEach(b => b.classList.toggle('active', b === btn));
+        renderCredits();
+      });
+    });
+
+    function markCreditPaid(id) {
+      const c = credits.find(x => x.id === id);
+      if (!c) return;
+      c.paid = true; c.paidDate = todayISO();
+      transactions.unshift({ id: 'S' + Date.now(), date: todayISO(), time: nowTime(), method: 'veresiye-tahsilat', total: c.total, items: c.items });
+      showToast('Veresiye ödemesi alındı olarak işaretlendi.');
+      renderAll();
+    }
+
+    function renderCredits() {
+      const totalDebt = credits.filter(c => !c.paid).reduce((s, c) => s + c.total, 0);
+      document.getElementById('vsTotalDebt').textContent = TL(totalDebt);
+      document.getElementById('vsPendingCount').textContent = credits.filter(c => !c.paid).length;
+      document.getElementById('vsOverdueCount').textContent = credits.filter(c => !c.paid && daysBetween(c.date) >= 7).length;
+
+      let filtered = credits;
+      if (veresiyeFilter === 'bekleyen') filtered = credits.filter(c => !c.paid);
+      else if (veresiyeFilter === 'odendi') filtered = credits.filter(c => c.paid);
+      else if (veresiyeFilter === 'gecikmis') filtered = credits.filter(c => !c.paid && daysBetween(c.date) >= 7);
+
+      const list = document.getElementById('creditList');
+      if (filtered.length === 0) { list.innerHTML = '<div class="empty-note">Bu filtrede kayıt yok.</div>'; return; }
+
+      list.innerHTML = filtered.map(c => {
+        const overdue = !c.paid && daysBetween(c.date) >= 7;
+        return `
+    <div class="credit-card ${overdue ? 'overdue' : ''} ${c.paid ? 'paid' : ''}">
+      <div class="credit-head">
+        <div>
+          <div class="credit-name">${escapeHTML(c.name)}</div>
+          <div class="credit-date">${c.date} · ${daysBetween(c.date)} gün önce</div>
+        </div>
+        <div class="credit-total">${TL(c.total)}</div>
+      </div>
+      <ul class="credit-items">
+        ${c.items.map(it => `<li>${it.qty}× ${escapeHTML(it.name)} — ${TL(it.price * it.qty)}</li>`).join('')}
+      </ul>
+      <div class="credit-foot">
+        ${c.paid
+            ? `<span class="paid-badge">Ödendi · ${c.paidDate}</span>`
+            : (overdue ? `<span class="overdue-badge">7+ gün geçti — bildirim gönderildi</span>` : '')
+            + `<button class="paid-btn" data-id="${c.id}">Ödeme Yapıldı Olarak İşaretle</button>`
+          }
+      </div>
+    </div>`;
+      }).join('');
+
+      list.querySelectorAll('.paid-btn').forEach(btn => {
+        btn.addEventListener('click', () => markCreditPaid(btn.dataset.id));
+      });
+    }
+
+    /* ---------- FINANS ---------- */
+    document.getElementById('exp-date').value = todayISO();
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const desc = document.getElementById('exp-desc').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const category = document.getElementById('exp-category').value;
+      const date = document.getElementById('exp-date').value || todayISO();
+      if (!desc || isNaN(amount)) return;
+      expenses.unshift({ id: 'E' + Date.now(), date, desc, amount, category });
+      showToast('Gider kaydedildi.', 'warn');
+      e.target.reset();
+      document.getElementById('exp-date').value = todayISO();
+      renderFinans();
+    });
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(e => e.id !== id);
+      renderFinans();
+    }
+
+    function renderFinans() {
+      const incomeTotal = transactions.filter(t => t.method !== 'veresiye').reduce((s, t) => s + t.total, 0);
+      const expenseTotal = expenses.reduce((s, e) => s + e.amount, 0);
+      const net = incomeTotal - expenseTotal;
+
+      document.getElementById('fsIncome').textContent = TL(incomeTotal);
+      document.getElementById('fsExpense').textContent = TL(expenseTotal);
+      document.getElementById('fsNet').textContent = TL(net);
+      document.getElementById('fsNetCard').classList.toggle('negative', net < 0);
+
+      const expList = document.getElementById('expenseList');
+      if (expenses.length === 0) { expList.innerHTML = '<div class="empty-note">Henüz gider kaydı yok.</div>'; }
+      else {
+        expList.innerHTML = expenses.map(e => `
+      <div class="expense-line">
+        <div>
+          <div class="el-desc">${escapeHTML(e.desc)}</div>
+          <div class="el-meta">${e.date} · ${escapeHTML(e.category)}</div>
+        </div>
+        <div class="el-right">
+          <span class="el-amt">−${TL(e.amount)}</span>
+          <button data-id="${e.id}">×</button>
+        </div>
+      </div>`).join('');
+        expList.querySelectorAll('button[data-id]').forEach(btn => {
+          btn.addEventListener('click', () => deleteExpense(btn.dataset.id));
+        });
+      }
+
+      // Aylık tablo
+      const map = {};
+      transactions.filter(t => t.method !== 'veresiye').forEach(t => {
+        const k = monthKey(t.date);
+        map[k] = map[k] || { income: 0, expense: 0 };
+        map[k].income += t.total;
+      });
+      expenses.forEach(e => {
+        const k = monthKey(e.date);
+        map[k] = map[k] || { income: 0, expense: 0 };
+        map[k].expense += e.amount;
+      });
+      const rows = Object.entries(map).sort((a, b) => a[0] < b[0] ? 1 : -1);
+      const tbody = document.getElementById('monthlyTableBody');
+      if (rows.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty-note">Henüz veri yok.</td></tr>'; }
+      else {
+        tbody.innerHTML = rows.map(([k, v]) => {
+          const n = v.income - v.expense;
+          return `<tr><td>${k}</td><td class="pos">${TL(v.income)}</td><td class="neg">${TL(v.expense)}</td><td class="${n < 0 ? 'neg' : 'pos'}">${TL(n)}</td></tr>`;
+        }).join('');
+      }
+
+      // Son işlemler
+      const txList = document.getElementById('txList');
+      if (transactions.length === 0) { txList.innerHTML = '<div class="empty-note">Henüz satış yok.</div>'; }
+      else {
+        const methodLabel = { kart: 'Kredi Kartı', nakit: 'Nakit', veresiye: 'Veresiye yazıldı', 'veresiye-tahsilat': 'Veresiye tahsilatı' };
+        txList.innerHTML = transactions.slice(0, 12).map(t => `
+      <div class="tx-line">
+        <div>
+          <div class="tx-method">${methodLabel[t.method]}</div>
+          <div class="tx-date">${t.date} ${t.time}</div>
+        </div>
+        <div class="tx-amt ${t.method === 'veresiye' ? 'muted' : ''}">${TL(t.total)}</div>
+      </div>`).join('');
+      }
+    }
+
+    /* ---------- Genel render ---------- */
+    function renderAll() {
+      renderCart();
+      renderProducts();
+      if (catalogVisible) renderCatalog();
+      renderCredits();
+      renderFinans();
+      renderBell();
+    }
+  </script>
+</body>
+
+</html>
